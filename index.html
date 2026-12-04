@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBORG AXOLOTL — HONEYCOMB RUN | Logiscool Scoolcode Showcase</title>
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fredoka (for chunky rounded Game Over display) + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fredoka"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            scoolChrome: '#D6D6D6',
+            scoolBar: '#A8A8A8',
+            scoolPill: '#E6E6E6',
+            honeyBright: '#FFE082',
+            honeyGold: '#FFC107',
+            honeyAmber: '#FF9800',
+            honeyDeep: '#E65100',
+            axoPurple: '#9333EA',
+            axoPink: '#F472B6',
+            cyborgCyan: '#06B6D4',
+            waterBlue: '#0284C7',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #E2E2E2;
+      color: #111827;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: #E5E5E5;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 224, 130, 0.55), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(255, 193, 7, 0.35), transparent 42%),
+        linear-gradient(180deg, #ECECEC 0%, #DCDCDC 100%);
+    }
+
+    /* Glossy golden honeycomb pattern matching the Scoolcode stage */
+    .honeycomb-card-bg {
+      background-color: #FFC107;
+      background-image:
+        radial-gradient(circle at 35% 35%, rgba(255, 248, 225, 0.65), rgba(255, 179, 0, 0.15) 60%, rgba(230, 81, 0, 0.25) 100%);
+    }
+
+    /* Authentic Scoolcode IDE window chrome */
+    .scoolcode-window {
+      background: #CFCFCF;
+      border: 2px solid #B5B5B5;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Chunky black GAME OVER typography matching screenshot */
+    .game-over-text {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #050505;
+    }
+
+    /* Arcade tactile button press */
+    .arcade-btn {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .arcade-btn:active {
+      transform: scale(0.96) translateY(1px);
+    }
+
+    /* Responsive playground canvas container matching 16:10 Scoolcode stage */
+    .stage-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 290px;
+      max-height: 540px;
+      background-color: #FFB300;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    @keyframes bobFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bob {
+      animation: bobFloat 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans text-neutral-900 antialiased selection:bg-amber-400 selection:text-black">
+
+  <!-- Scoolcode-Inspired Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b-2 border-neutral-300 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand / Game Title -->
+      <a href="#top" class="flex items-center gap-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-amber-500 bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 shadow-sm">
+          <!-- Mini Half-Cyborg Purple Axolotl Icon -->
+          <svg viewBox="0 0 40 40" class="h-8 w-8" aria-hidden="true">
+            <path d="M9 12 L4 8 L7 16 Z" fill="#F472B6" />
+            <path d="M9 19 L3 19 L7 23 Z" fill="#EC4899" />
+            <path d="M31 12 L36 8 L33 16 Z" fill="#06B6D4" />
+            <path d="M31 19 L37 19 L33 23 Z" fill="#0891B2" />
+            <ellipse cx="20" cy="21" rx="12" ry="10" fill="#9333EA" />
+            <path d="M20 11 A10 10 0 0 1 20 31 Z" fill="#CBD5E1" stroke="#0891B2" stroke-width="1.2" />
+            <circle cx="15.5" cy="19.5" r="2.2" fill="#FFF" />
+            <circle cx="16" cy="19.5" r="1.1" fill="#000" />
+            <rect x="22.5" y="17.2" width="5.5" height="4.2" rx="1.2" fill="#06B6D4" />
+          </svg>
+        </div>
+        <div>
+          <span class="block font-display text-base font-bold tracking-tight text-neutral-950 sm:text-lg">
+            CYBORG AXOLOTL — <span class="text-amber-600">HONEYCOMB RUN</span>
+          </span>
+          <span class="block font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
+            Logiscool Scoolcode Project • by Ethan
+          </span>
+        </div>
+      </a>
+
+      <!-- Quick Jump Links -->
+      <nav aria-label="Primary navigation" class="hidden items-center gap-4 text-sm font-semibold text-neutral-700 lg:flex">
+        <a href="#play-demo" class="rounded-lg px-2.5 py-1.5 transition hover:bg-amber-100 hover:text-amber-800">Play Demo</a>
+        <a href="#hero-section" class="rounded-lg px-2.5 py-1.5 transition hover:bg-purple-100 hover:text-purple-800">Hero</a>
+        <a href="#controls-section" class="rounded-lg px-2.5 py-1.5 transition hover:bg-amber-100 hover:text-amber-800">Controls</a>
+        <a href="#rules-section" class="rounded-lg px-2.5 py-1.5 transition hover:bg-sky-100 hover:text-sky-800">Rules</a>
+        <a href="#wrap-mechanic" class="rounded-lg px-2.5 py-1.5 transition hover:bg-amber-100 hover:text-amber-800">Wrap-Around Mechanic</a>
+      </nav>
+
+      <!-- Open in Scoolcode IDE Button -->
+      <a
+        href="https://scoolcode.com/ide/6b10137af31a91b82962f1cf?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fmy-projects%2Fmy-projects%3Fsearch%3D"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="arcade-btn inline-flex items-center gap-2 rounded-xl border-2 border-black bg-amber-400 px-4 py-2 text-xs font-extrabold text-black shadow-[0_3px_0_#000] hover:bg-amber-300 sm:text-sm"
+      >
+        <span>Open in Scoolcode IDE</span>
+        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+    <!-- Hero Title & Intro Banner -->
+    <section class="mb-8 rounded-3xl border-2 border-amber-500/80 bg-white p-6 shadow-md sm:p-8">
+      <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-400 bg-amber-100 px-3.5 py-1 text-xs font-bold text-amber-900">
+            <span>🐝 Golden Honeycomb Arena</span>
+            <span>•</span>
+            <span>🦎 Half-Cyborg Purple Axolotl</span>
+            <span>•</span>
+            <span>🎮 Logiscool Scoolcode</span>
+          </div>
+
+          <h1 class="font-display text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl lg:text-5xl">
+            Navigate the Glowing Honeycomb as a <span class="text-purple-700">Half-Cyborg</span> <span class="text-amber-600">Purple Axolotl</span>
+          </h1>
+
+          <p class="text-sm leading-relaxed text-neutral-700 sm:text-base">
+            Welcome to the official showcase for Ethan's Logiscool game! Steer your half-organic, half-cyborg purple axolotl using the <strong>Up, Down, Left, and Right arrow keys</strong> across a bright golden honeycomb grid. Collect refreshing <strong>water droplets</strong> to rack up points, dodge streaking <strong>fireballs</strong> that trigger an instant <strong>GAME OVER</strong>, and slip past the <strong>top or bottom border</strong> to warp straight out the opposite side!
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <a
+            href="#play-demo"
+            class="arcade-btn inline-flex items-center gap-2 rounded-2xl border-2 border-black bg-black px-5 py-3 text-sm font-bold text-white shadow-[0_4px_0_#F59E0B] hover:bg-neutral-800"
+          >
+            <span>Play Stage Demo</span>
+            <span>▼</span>
+          </a>
+          <a
+            href="https://scoolcode.com/ide/6b10137af31a91b82962f1cf?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fmy-projects%2Fmy-projects%3Fsearch%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="arcade-btn inline-flex items-center gap-2 rounded-2xl border-2 border-amber-600 bg-amber-400 px-5 py-3 text-sm font-extrabold text-black hover:bg-amber-300"
+          >
+            <span>Launch in Scoolcode</span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Scoolcode Stage Simulator (Hero Showcase) -->
+    <section id="play-demo" class="mb-12">
+      <div class="scoolcode-window overflow-hidden rounded-2xl p-2 sm:p-3">
+        <!-- Top Scoolcode Stage Toolbar matching screenshot -->
+        <div class="mb-2 flex items-center justify-between gap-2 px-1">
+          <!-- Left Stage Controls: Fullscreen, Center, Speed Slider (Tortoise to Hare) -->
+          <div class="flex items-center gap-1.5">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-sm border border-neutral-300" title="Stage View">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+            </span>
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-sm border border-neutral-300" title="Center Target">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path stroke-linecap="round" d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+            </span>
+            <div class="hidden items-center gap-1.5 rounded-full bg-[#E6E6E6] px-2.5 py-1 text-xs text-neutral-700 border border-neutral-300 sm:flex">
+              <span class="font-mono font-bold">II</span>
+              <span>🐢</span>
+              <span class="inline-block h-0.5 w-10 bg-neutral-400 relative"><span class="absolute -top-1.5 left-1/2 h-3.5 w-4 -translate-x-1/2 rounded-full bg-white border border-neutral-400"></span></span>
+              <span>🐇</span>
+            </div>
+          </div>
+
+          <!-- Right Stage Action Buttons: Snapshot, Restart, Stop, Reset -->
+          <div class="flex items-center gap-1.5">
+            <button
+              id="snapshotBtn"
+              type="button"
+              title="Stage Snapshot"
+              class="arcade-btn flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-sm border border-neutral-300 hover:bg-amber-50"
+            >
+              <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z"/></svg>
+            </button>
+            <button
+              id="restartBtn"
+              type="button"
+              title="Restart Stage"
+              class="arcade-btn flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-900 shadow-sm border border-neutral-300 hover:bg-amber-50"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114.9-3M20 15a8 8 0 01-14.9 3"/></svg>
+            </button>
+            <button
+              id="stopStageBtn"
+              type="button"
+              title="Pause / Resume Stage"
+              class="arcade-btn flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-900 shadow-sm border border-neutral-300 hover:bg-amber-50"
+            >
+              <span class="block h-2.5 w-2.5 bg-neutral-900 rounded-[1px]"></span>
+            </button>
+            <button
+              id="resetCloseBtn"
+              type="button"
+              title="Reset Stage"
+              class="arcade-btn flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-900 shadow-sm border border-neutral-300 hover:bg-amber-50"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- White Rounded Stage Card Inside Gray IDE Chrome -->
+        <div class="overflow-hidden rounded-xl border-2 border-white bg-white shadow-inner">
+          <div class="stage-canvas-wrap">
+            <canvas id="gameCanvas" aria-label="Scoolcode golden honeycomb game stage with central segmented barrier, half-cyborg purple axolotl, water droplets, and streaking fireballs"></canvas>
+
+            <!-- Top-Left Authentic Black Score Pill Badge (matching screenshot) -->
+            <div class="pointer-events-none absolute left-2.5 top-2.5 z-10 sm:left-3.5 sm:top-3.5">
+              <div class="inline-flex items-center rounded-lg bg-black px-3.5 py-1.5 font-sans text-base font-medium tracking-tight text-white shadow-md sm:text-xl">
+                <span id="hudScoreText">score: 0</span>
+              </div>
+            </div>
+
+            <!-- Subtle Top-Right Globe Wrap Counter Pill -->
+            <div class="pointer-events-none absolute right-2.5 top-2.5 z-10 flex items-center gap-2 sm:right-3.5 sm:top-3.5">
+              <div class="hidden rounded-lg bg-black/80 px-2.5 py-1.5 font-mono text-xs font-semibold text-amber-300 sm:block">
+                globe wraps: <span id="hudWrapCount">0</span>
+              </div>
+            </div>
+
+            <!-- Center Authentic Light-Gray Pill GAME OVER Banner (matching screenshot) -->
+            <div
+              id="gameOverOverlay"
+              class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/15 p-4 text-center backdrop-blur-[1px]"
+            >
+              <div class="w-full max-w-md rounded-2xl bg-[#E6E6E6] px-8 py-4 shadow-[0_8px_24px_rgba(0,0,0,0.22)] sm:max-w-lg sm:py-5">
+                <div class="game-over-text text-3xl uppercase sm:text-5xl">
+                  GAME OVER
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  id="playAgainBtn"
+                  type="button"
+                  class="arcade-btn rounded-xl border-2 border-black bg-black px-6 py-2.5 font-sans text-sm font-bold text-white shadow-lg hover:bg-neutral-800 sm:text-base"
+                >
+                  Play Again
+                </button>
+                <a
+                  href="https://scoolcode.com/ide/6b10137af31a91b82962f1cf?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fmy-projects%2Fmy-projects%3Fsearch%3D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="arcade-btn rounded-xl border-2 border-black bg-amber-400 px-5 py-2.5 font-sans text-sm font-extrabold text-black shadow-lg hover:bg-amber-300 sm:text-base"
+                >
+                  Open in Scoolcode IDE
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Scoolcode IDE Status Bar ("project ethan" + three-dot pill button) -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-b-xl bg-[#A6A6A6] px-3 py-2 text-neutral-900">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-[#E6E6E6] px-3.5 py-1 font-sans text-xs font-semibold text-neutral-900 shadow-sm sm:text-sm">
+              project ethan
+            </span>
+            <button
+              id="projectInfoBtn"
+              type="button"
+              aria-label="Project details"
+              title="Project Ethan — Logiscool Scoolcode"
+              class="arcade-btn flex h-7 w-7 items-center justify-center rounded-full bg-[#E6E6E6] text-neutral-900 shadow-sm hover:bg-white"
+            >
+              <span class="font-bold leading-none tracking-tighter">•••</span>
+            </button>
+            <span id="statusBannerMsg" class="hidden font-mono text-xs font-semibold text-neutral-900 md:inline">
+              Bounce off the center barrier &amp; wrap over top/bottom edges like a globe!
+            </span>
+          </div>
+
+          <!-- On-Screen Arrow Pad for Touch / Mouse Play -->
+          <div class="flex items-center gap-1.5 select-none" role="group" aria-label="On-screen arrow controls">
+            <span class="mr-1 hidden font-mono text-[11px] font-bold uppercase text-neutral-800 sm:inline">Steer:</span>
+            <button
+              type="button"
+              data-dir="left"
+              aria-label="Move Left"
+              class="dir-btn arcade-btn flex h-9 w-10 items-center justify-center rounded-lg border border-neutral-500 bg-white font-mono text-base font-extrabold text-black shadow-sm hover:bg-amber-100"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              data-dir="up"
+              aria-label="Move Up"
+              class="dir-btn arcade-btn flex h-9 w-10 items-center justify-center rounded-lg border border-neutral-500 bg-white font-mono text-base font-extrabold text-black shadow-sm hover:bg-amber-100"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              data-dir="down"
+              aria-label="Move Down"
+              class="dir-btn arcade-btn flex h-9 w-10 items-center justify-center rounded-lg border border-neutral-500 bg-white font-mono text-base font-extrabold text-black shadow-sm hover:bg-amber-100"
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              data-dir="right"
+              aria-label="Move Right"
+              class="dir-btn arcade-btn flex h-9 w-10 items-center justify-center rounded-lg border border-neutral-500 bg-white font-mono text-base font-extrabold text-black shadow-sm hover:bg-amber-100"
+            >
+              →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Descriptive Game Guide Cards -->
+    <div class="space-y-8">
+
+      <!-- Card 1: The Hero: Half-Cyborg Purple Axolotl -->
+      <section id="hero-section" class="rounded-3xl border-2 border-amber-500 bg-white p-6 shadow-md sm:p-8">
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="space-y-4 lg:col-span-7">
+            <span class="inline-block rounded-lg bg-purple-100 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-purple-800">
+              Playable Character
+            </span>
+            <h2 class="font-display text-2xl font-bold text-neutral-950 sm:text-3xl">
+              The Hero: Half-Cyborg Purple Axolotl
+            </h2>
+            <p class="text-sm leading-relaxed text-neutral-700 sm:text-base">
+              Built to survive the intense heat of the golden honeycomb arena, Ethan's protagonist is a one-of-a-kind <strong>purple axolotl</strong> enhanced with <strong>high-tech cyborg upgrades</strong>:
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="rounded-2xl border border-purple-200 bg-purple-50/70 p-4">
+                <div class="font-bold text-purple-900">Left Half: Organic Purple Axolotl</div>
+                <p class="mt-1 text-xs leading-relaxed text-neutral-700">
+                  Vibrant purple amphibian skin, expressive dark eye, and feathery pink-magenta external gills that flutter as you swim through the hex cells.
+                </p>
+              </div>
+              <div class="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4">
+                <div class="font-bold text-cyan-900">Right Half: Metallic Cyborg Armor</div>
+                <p class="mt-1 text-xs leading-relaxed text-neutral-700">
+                  Sleek silver-blue cybernetic plating, glowing cyan optical scanner visor, and robotic fin thruster engineered for rapid directional turns.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Character Showcase Card on Golden Honeycomb Background -->
+          <div class="lg:col-span-5">
+            <div class="honeycomb-card-bg relative overflow-hidden rounded-2xl border-2 border-amber-600 p-6 text-center shadow-inner">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="rounded-md bg-black px-2.5 py-1 font-mono text-xs font-bold text-white">
+                  HERO SPRITE
+                </span>
+                <span class="rounded-md bg-white/90 px-2.5 py-1 font-mono text-xs font-bold text-amber-900">
+                  BIO + CYBER
+                </span>
+              </div>
+
+              <div class="animate-bob mx-auto my-2 max-w-[260px]">
+                <svg viewBox="0 0 260 210" class="h-auto w-full drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)]" role="img" aria-label="Custom SVG illustration of the half-cyborg purple axolotl">
+                  <!-- Hexagonal cell frame -->
+                  <polygon points="130,12 215,60 215,152 130,198 45,152 45,60" fill="rgba(255,248,225,0.45)" stroke="#E65100" stroke-width="3" />
+
+                  <!-- Organic Purple Gills (Left) -->
+                  <path d="M88 78 L58 58 L70 84 L48 88 L74 98 L54 114 L84 108 Z" fill="#F472B6" stroke="#9D174D" stroke-width="2" />
+                  <!-- Left Organic Arm -->
+                  <path d="M90 136 L64 156 L75 165 L100 146 Z" fill="#9333EA" stroke="#581C87" stroke-width="1.6" />
+
+                  <!-- Cyborg Metallic & Cyan Gills (Right) -->
+                  <path d="M172 78 L204 56 L190 84 L214 88 L186 98 L206 114 L176 108 Z" fill="#06B6D4" stroke="#164E63" stroke-width="2" />
+                  <!-- Right Robotic Fin/Arm -->
+                  <rect x="160" y="136" width="32" height="12" rx="5" transform="rotate(26 160 136)" fill="#94A3B8" stroke="#0E7490" stroke-width="2" />
+                  <circle cx="192" cy="155" r="5" fill="#06B6D4" stroke="#164E63" stroke-width="1.5" />
+
+                  <!-- Body & Head Split -->
+                  <!-- Left Organic Purple Half -->
+                  <path d="M130 60 C92 60 72 84 72 114 C72 144 94 166 130 168 Z" fill="#9333EA" stroke="#581C87" stroke-width="2.2" />
+                  <!-- Right Cyborg Silver-Blue Armor Half -->
+                  <path d="M130 60 C168 60 188 84 188 114 C188 144 166 166 130 168 Z" fill="#CBD5E1" stroke="#0E7490" stroke-width="2.2" />
+
+                  <!-- Center Seam -->
+                  <line x1="130" y1="60" x2="130" y2="168" stroke="#0891B2" stroke-width="2.5" stroke-dasharray="4 3" />
+
+                  <!-- Organic Eye -->
+                  <circle cx="104" cy="102" r="11" fill="#FFFFFF" stroke="#581C87" stroke-width="1.5" />
+                  <circle cx="106" cy="102" r="6" fill="#111827" />
+                  <circle cx="108" cy="99.5" r="2.2" fill="#FFFFFF" />
+
+                  <!-- Glowing Cyan Visor Eye -->
+                  <rect x="142" y="92" width="33" height="19" rx="6" fill="#0F172A" stroke="#0891B2" stroke-width="2" />
+                  <rect x="147" y="97" width="23" height="9" rx="3" fill="#22D3EE" />
+
+                  <!-- Friendly Smile & Cyber Power Core -->
+                  <path d="M102 126 Q114 135 126 126" fill="none" stroke="#F5D0FE" stroke-width="2.8" stroke-linecap="round" />
+                  <circle cx="152" cy="132" r="9" fill="#0F172A" stroke="#0891B2" stroke-width="2" />
+                  <circle cx="152" cy="132" r="4" fill="#22D3EE" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2 & Card 3 Grid: Arrow Key Controls + Collect Water vs. Dodge Fire -->
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+
+        <!-- Arrow Key Controls Card -->
+        <section id="controls-section" class="flex flex-col justify-between rounded-3xl border-2 border-amber-500 bg-white p-6 shadow-md sm:p-8 lg:col-span-5">
+          <div>
+            <span class="inline-block rounded-lg bg-amber-100 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-amber-900">
+              Navigation
+            </span>
+            <h2 class="mt-3 font-display text-2xl font-bold text-neutral-950 sm:text-3xl">
+              Arrow Key Controls
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-700">
+              Use the four directional arrow keys on your keyboard (or the stage control pad) to steer the cyborg axolotl across the hexagonal grid:
+            </p>
+
+            <!-- Visual Keycap Diagram -->
+            <div class="my-6 flex flex-col items-center justify-center rounded-2xl border-2 border-neutral-200 bg-neutral-100 p-5">
+              <div class="flex h-14 w-16 items-center justify-center rounded-xl border-2 border-black bg-white font-mono text-xl font-extrabold text-black shadow-[0_4px_0_#000]">
+                ↑
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="flex h-14 w-16 items-center justify-center rounded-xl border-2 border-black bg-white font-mono text-xl font-extrabold text-black shadow-[0_4px_0_#000]">
+                  ←
+                </div>
+                <div class="flex h-14 w-16 items-center justify-center rounded-xl border-2 border-black bg-white font-mono text-xl font-extrabold text-black shadow-[0_4px_0_#000]">
+                  ↓
+                </div>
+                <div class="flex h-14 w-16 items-center justify-center rounded-xl border-2 border-black bg-white font-mono text-xl font-extrabold text-black shadow-[0_4px_0_#000]">
+                  →
+                </div>
+              </div>
+              <span class="mt-3 font-mono text-xs font-semibold text-neutral-600">
+                UP • DOWN • LEFT • RIGHT
+              </span>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 p-3.5 text-xs font-medium text-amber-950 border border-amber-300">
+            <strong>Pro Tip:</strong> Tap Up or Down near the edges to quickly loop around incoming horizontal fireballs!
+          </div>
+        </section>
+
+        <!-- Collect Water vs. Dodge Fire Side-by-Side Rule Cards -->
+        <section id="rules-section" class="flex flex-col justify-between rounded-3xl border-2 border-amber-500 bg-white p-6 shadow-md sm:p-8 lg:col-span-7">
+          <div>
+            <span class="inline-block rounded-lg bg-neutral-900 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-white">
+              Core Rules
+            </span>
+            <h2 class="mt-3 font-display text-2xl font-bold text-neutral-950 sm:text-3xl">
+              Collect Water vs. Dodge Fire
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-700">
+              Surviving the honeycomb stage comes down to two clear rules: hydrate to boost your score, and stay clear of flying flames.
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- Water Droplets Rule Card -->
+              <div class="flex flex-col justify-between rounded-2xl border-2 border-sky-400 bg-sky-50/80 p-5">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-3xl" aria-hidden="true">💧</span>
+                    <span class="rounded-lg bg-black px-2.5 py-1 font-mono text-xs font-bold text-white">
+                      score: +1
+                    </span>
+                  </div>
+                  <h3 class="mt-3 font-display text-xl font-bold text-sky-950">
+                    Water Droplets
+                  </h3>
+                  <p class="mt-2 text-xs leading-relaxed text-neutral-700 sm:text-sm">
+                    Bright blue water droplets spawn across the honeycomb cells. Touching water keeps the cyborg axolotl cooled and hydrated while increasing your top-left <strong>score:</strong> counter!
+                  </p>
+                </div>
+                <div class="mt-4 border-t border-sky-200 pt-2.5 font-mono text-xs font-bold text-sky-800">
+                  GOAL: COLLECT WATER = +POINTS
+                </div>
+              </div>
+
+              <!-- Flying Fireballs Rule Card -->
+              <div class="flex flex-col justify-between rounded-2xl border-2 border-orange-500 bg-orange-50/80 p-5">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <!-- Custom Horizontal Streaking Fireball SVG matching screenshot -->
+                    <svg viewBox="0 0 80 34" class="h-8 w-20" aria-hidden="true">
+                      <line x1="4" y1="14" x2="22" y2="14" stroke="#EA580C" stroke-width="2" stroke-linecap="round" />
+                      <line x1="12" y1="21" x2="28" y2="21" stroke="#F97316" stroke-width="2" stroke-linecap="round" />
+                      <path d="M26 17 C36 6, 56 4, 72 12 C64 14, 66 17, 74 19 C64 23, 66 26, 70 28 C52 31, 36 27, 26 17 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="1.5" />
+                      <path d="M36 17 C44 10, 56 10, 65 16 C58 18, 60 21, 64 23 C53 25, 43 23, 36 17 Z" fill="#FACC15" />
+                    </svg>
+                    <span class="rounded-lg bg-[#E6E6E6] px-2.5 py-1 font-display text-xs font-bold text-black border border-neutral-400">
+                      GAME OVER
+                    </span>
+                  </div>
+                  <h3 class="mt-3 font-display text-xl font-bold text-orange-950">
+                    Flying Fireballs
+                  </h3>
+                  <p class="mt-2 text-xs leading-relaxed text-neutral-700 sm:text-sm">
+                    Streaking orange-red cartoon fireballs with trailing ember sparks fly horizontally across the honeycomb. Touching fire triggers an instant <strong>GAME OVER</strong>!
+                  </p>
+                </div>
+                <div class="mt-4 border-t border-orange-200 pt-2.5 font-mono text-xs font-bold text-red-700">
+                  HAZARD: HIT FIRE = GAME OVER
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Card 4: Central Barrier Bounce & Globe Wrap-Around Physics -->
+      <section id="wrap-mechanic" class="rounded-3xl border-2 border-amber-500 bg-white p-6 shadow-md sm:p-8">
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="space-y-4 lg:col-span-7">
+            <span class="inline-block rounded-lg bg-amber-100 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-amber-900">
+              Stage Physics &amp; Central Barrier
+            </span>
+            <h2 class="font-display text-2xl font-bold text-neutral-950 sm:text-3xl">
+              Central Barrier Bounce &amp; Globe Wrap-Around
+            </h2>
+            <p class="text-sm leading-relaxed text-neutral-700 sm:text-base">
+              A segmented golden-tan barrier divides the honeycomb arena into a <strong>Top Half</strong> and a <strong>Bottom Half</strong>. Because your axolotl cannot pass directly through the barrier, reaching water droplets on the opposite half uses a clever <strong>Bounce + Globe Wrap</strong> maneuver:
+            </p>
+            <ul class="space-y-2.5 text-sm text-neutral-800">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 font-mono text-xs font-bold text-black">1</span>
+                <span><strong>Top Half → Barrier Bounce → Bottom Half:</strong> Dive down into the top of the central barrier to bounce upward, vanish past the <strong>top edge</strong>, and emerge from the <strong>bottom edge</strong> into the lower half!</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 font-mono text-xs font-bold text-black">2</span>
+                <span><strong>Bottom Half → Barrier Bounce → Top Half:</strong> Swim up into the underside of the central barrier to bounce downward, disappear off the <strong>bottom edge</strong>, and pop back in from the <strong>top edge</strong> like traveling around a globe!</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Visual Barrier + Globe Wrap Diagram Box -->
+          <div class="lg:col-span-5">
+            <div class="honeycomb-card-bg rounded-2xl border-2 border-amber-600 p-5 shadow-inner">
+              <div class="rounded-xl bg-white/95 p-4 font-mono text-xs text-neutral-900 shadow">
+                <div class="mb-2.5 flex items-center justify-between border-b border-neutral-200 pb-2 font-bold text-amber-800">
+                  <span>BARRIER + GLOBE WRAP</span>
+                  <span>TOP ⇄ BOTTOM</span>
+                </div>
+                <div class="space-y-2">
+                  <div class="rounded-lg bg-amber-50 p-2.5 border border-amber-200">
+                    <span class="font-bold text-purple-700">when</span> touching <span class="font-bold text-amber-800">centerBarrier</span>:<br />
+                    &nbsp;&nbsp;<span class="font-bold text-sky-700">bounce</span> away from barrier toward outer edge
+                  </div>
+                  <div class="rounded-lg bg-amber-50 p-2.5 border border-amber-200">
+                    <span class="font-bold text-purple-700">when</span> y crosses <span class="font-bold text-amber-700">topEdge</span> or <span class="font-bold text-amber-700">bottomEdge</span>:<br />
+                    &nbsp;&nbsp;<span class="font-bold text-sky-700">wrap</span> to opposite half of the globe
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer CTA Banner -->
+      <footer class="rounded-3xl border-2 border-black bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 p-6 shadow-[0_6px_0_#000] sm:p-8">
+        <div class="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+          <div>
+            <div class="inline-block rounded-full bg-black px-3 py-1 font-mono text-xs font-bold text-white">
+              project ethan • Logiscool Scoolcode
+            </div>
+            <h2 class="mt-2 font-display text-2xl font-bold text-black sm:text-3xl">
+              Ready to Play or Remix the Original Scoolcode Project?
+            </h2>
+            <p class="mt-1 text-sm font-medium text-neutral-900">
+              Open Ethan's project directly in the Logiscool Scoolcode IDE to play the original build, inspect the blocks/code, or remix your own version.
+            </p>
+          </div>
+
+          <a
+            href="https://scoolcode.com/ide/6b10137af31a91b82962f1cf?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fmy-projects%2Fmy-projects%3Fsearch%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="arcade-btn shrink-0 inline-flex items-center gap-2.5 rounded-2xl border-2 border-black bg-black px-6 py-4 text-sm font-extrabold text-white shadow-lg hover:bg-neutral-800 sm:text-base"
+          >
+            <span>Open in Scoolcode IDE</span>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Interactive Golden Honeycomb Stage Engine -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudScoreText = document.getElementById('hudScoreText');
+      const hudWrapCount = document.getElementById('hudWrapCount');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const restartBtn = document.getElementById('restartBtn');
+      const stopStageBtn = document.getElementById('stopStageBtn');
+      const resetCloseBtn = document.getElementById('resetCloseBtn');
+      const snapshotBtn = document.getElementById('snapshotBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+      const projectInfoBtn = document.getElementById('projectInfoBtn');
+      const statusBannerMsg = document.getElementById('statusBannerMsg');
+      const dirButtons = document.querySelectorAll('.dir-btn');
+
+      // Logical virtual stage resolution (16:10 aspect ratio matching screenshot)
+      const LOGICAL_W = 800;
+      const LOGICAL_H = 500;
+
+      // Central segmented golden-tan barrier dividing Top Half & Bottom Half
+      const BARRIER = {
+        y: 256,
+        height: 24,
+        get top() {
+          return this.y;
+        },
+        get bottom() {
+          return this.y + this.height;
+        },
+      };
+
+      const state = {
+        running: true,
+        gameOver: false,
+        score: 0,
+        wrapCount: 0,
+        lastTime: 0,
+        pulseTime: 0,
+        wrapFlashTimer: 0,
+        barrierPulseTimer: 0,
+        barrierPulseX: 400,
+        barrierPulseSide: 'top',
+        player: {
+          x: 115,
+          y: 95,
+          radius: 23,
+          vx: 110,
+          vy: 75,
+          moveSpeed: 245,
+          bounceSpeed: 295,
+          facingAngle: 0.45,
+        },
+        waterDrops: [],
+        fireballs: [],
+        particles: [],
+      };
+
+      function resizeCanvas() {
+        try {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(320, Math.round(rect.width * dpr));
+          const h = Math.max(200, Math.round(rect.height * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+        } catch (err) {
+          canvas.width = LOGICAL_W;
+          canvas.height = LOGICAL_H;
+        }
+      }
+
+      // Spawn water droplets strictly in Top Half or Bottom Half (never touching the barrier)
+      function spawnWaterDrop(existingList, preferredHalf) {
+        const half = preferredHalf || (Math.random() < 0.5 ? 'top' : 'bottom');
+        const minY = half === 'top' ? 52 : BARRIER.bottom + 36;
+        const maxY = half === 'top' ? BARRIER.top - 36 : LOGICAL_H - 46;
+
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const x = 75 + Math.random() * (LOGICAL_W - 150);
+          const y = minY + Math.random() * Math.max(24, maxY - minY);
+          const farFromPlayer = Math.hypot(x - state.player.x, y - state.player.y) > 95;
+          const farFromOthers = (existingList || []).every((d) => Math.hypot(x - d.x, y - d.y) > 70);
+          if (farFromPlayer && farFromOthers) {
+            return {
+              x,
+              y,
+              half,
+              radius: 15,
+              bobPhase: Math.random() * Math.PI * 2,
+            };
+          }
+        }
+        return {
+          x: 140 + Math.random() * (LOGICAL_W - 280),
+          y: (minY + maxY) * 0.5,
+          half,
+          radius: 15,
+          bobPhase: 0,
+        };
+      }
+
+      // Initialize water drops & horizontal streaking fireballs in both halves
+      function initEntities() {
+        state.waterDrops = [];
+        state.waterDrops.push(spawnWaterDrop(state.waterDrops, 'top'));
+        state.waterDrops.push(spawnWaterDrop(state.waterDrops, 'top'));
+        state.waterDrops.push(spawnWaterDrop(state.waterDrops, 'bottom'));
+        state.waterDrops.push(spawnWaterDrop(state.waterDrops, 'bottom'));
+
+        // Horizontal streaking fireballs matching the screenshot (one in top half, one in bottom half)
+        state.fireballs = [
+          {
+            x: 695,
+            y: 162,
+            vx: 162,
+            half: 'top',
+            radius: 16,
+            phase: 0.5,
+          },
+          {
+            x: 365,
+            y: 356,
+            vx: 175,
+            half: 'bottom',
+            radius: 16,
+            phase: 2.1,
+          },
+        ];
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 45 + Math.random() * 115;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color,
+            size: 3 + Math.random() * 3.5,
+          });
+        }
+      }
+
+      function updateHud() {
+        hudScoreText.textContent = `score: ${state.score}`;
+        hudWrapCount.textContent = String(state.wrapCount);
+      }
+
+      function resetGame() {
+        state.running = true;
+        state.gameOver = false;
+        state.score = 0;
+        state.wrapCount = 0;
+        state.wrapFlashTimer = 0;
+        state.barrierPulseTimer = 0;
+        state.particles = [];
+
+        // Start in top-left quadrant matching the screenshot position
+        state.player.x = 115;
+        state.player.y = 95;
+        state.player.vx = 115;
+        state.player.vy = 75;
+        state.player.facingAngle = Math.atan2(state.player.vy, state.player.vx);
+
+        gameOverOverlay.classList.add('hidden');
+        statusBannerMsg.textContent = 'Bounce off the center barrier & wrap over top/bottom edges like a globe!';
+        initEntities();
+        updateHud();
+      }
+
+      function triggerGameOver() {
+        if (state.gameOver) return;
+        state.gameOver = true;
+        state.running = false;
+        spawnBurst(state.player.x, state.player.y, '#EF4444', 18);
+        spawnBurst(state.player.x, state.player.y, '#FACC15', 14);
+        gameOverOverlay.classList.remove('hidden');
+        statusBannerMsg.textContent = 'GAME OVER — Hit a fireball! Click Play Again to retry.';
+      }
+
+      // Responsive 4-way arrow controls that preserve momentum for barrier bounces + globe wraps
+      function setDirection(dir) {
+        if (state.gameOver) return;
+        if (!state.running) state.running = true;
+
+        const p = state.player;
+        const speed = p.moveSpeed;
+        if (dir === 'up') {
+          p.vy = -speed;
+          p.vx *= 0.65;
+        } else if (dir === 'down') {
+          p.vy = speed;
+          p.vx *= 0.65;
+        } else if (dir === 'left') {
+          p.vx = -speed;
+          p.vy *= 0.85;
+        } else if (dir === 'right') {
+          p.vx = speed;
+          p.vy *= 0.85;
+        }
+
+        if (Math.hypot(p.vx, p.vy) > 5) {
+          p.facingAngle = Math.atan2(p.vy, p.vx);
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          if (e.key === 'ArrowUp') setDirection('up');
+          if (e.key === 'ArrowDown') setDirection('down');
+          if (e.key === 'ArrowLeft') setDirection('left');
+          if (e.key === 'ArrowRight') setDirection('right');
+        }
+      });
+
+      dirButtons.forEach((btn) => {
+        const dir = btn.getAttribute('data-dir');
+        btn.addEventListener('click', () => setDirection(dir));
+        btn.addEventListener(
+          'touchstart',
+          (e) => {
+            e.preventDefault();
+            setDirection(dir);
+          },
+          { passive: false }
+        );
+      });
+
+      // Swipe support on stage canvas
+      let touchStartX = null;
+      let touchStartY = null;
+      canvas.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length > 0) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (touchStartX === null || touchStartY === null || e.touches.length === 0) return;
+          const dx = e.touches[0].clientX - touchStartX;
+          const dy = e.touches[0].clientY - touchStartY;
+          if (Math.hypot(dx, dy) > 20) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+              setDirection(dx > 0 ? 'right' : 'left');
+            } else {
+              setDirection(dy > 0 ? 'down' : 'up');
+            }
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      projectInfoBtn.addEventListener('click', () => {
+        statusBannerMsg.textContent = 'Project Ethan: Bounce off center barrier -> wrap over top/bottom edge to switch halves!';
+      });
+
+      stopStageBtn.addEventListener('click', () => {
+        if (state.gameOver) return;
+        state.running = !state.running;
+        statusBannerMsg.textContent = state.running
+          ? 'Stage resumed! Bounce off the center barrier & wrap across top/bottom edges.'
+          : 'Stage paused — press Arrow Keys or Stop button to resume.';
+      });
+
+      snapshotBtn.addEventListener('click', () => {
+        statusBannerMsg.textContent = `Stage snapshot captured! Current score: ${state.score} | Globe wraps: ${state.wrapCount}`;
+      });
+
+      restartBtn.addEventListener('click', resetGame);
+      resetCloseBtn.addEventListener('click', resetGame);
+      playAgainBtn.addEventListener('click', resetGame);
+      window.addEventListener('resize', resizeCanvas);
+
+      function update(dt) {
+        state.pulseTime += dt;
+        if (state.wrapFlashTimer > 0) {
+          state.wrapFlashTimer = Math.max(0, state.wrapFlashTimer - dt);
+        }
+        if (state.barrierPulseTimer > 0) {
+          state.barrierPulseTimer = Math.max(0, state.barrierPulseTimer - dt);
+        }
+
+        // Update burst particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        if (!state.running || state.gameOver) return;
+
+        const p = state.player;
+        const prevY = p.y;
+
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        // Keep horizontal movement inside the stage walls with crisp reflection
+        const marginX = p.radius + 8;
+        if (p.x < marginX) {
+          p.x = marginX;
+          p.vx = Math.abs(p.vx) || 140;
+        } else if (p.x > LOGICAL_W - marginX) {
+          p.x = LOGICAL_W - marginX;
+          p.vx = -(Math.abs(p.vx) || 140);
+        }
+
+        // CENTRAL SEGMENTED BARRIER COLLISION & BOUNCE PHYSICS
+        // 1. Axolotl in TOP HALF hits TOP edge of barrier -> bounces upward toward top edge
+        if (prevY + p.radius <= BARRIER.top + 4 && p.y + p.radius >= BARRIER.top) {
+          p.y = BARRIER.top - p.radius;
+          p.vy = -Math.max(Math.abs(p.vy), p.bounceSpeed);
+          state.barrierPulseTimer = 0.45;
+          state.barrierPulseX = p.x;
+          state.barrierPulseSide = 'top';
+          spawnBurst(p.x, BARRIER.top, '#FFF59D', 10);
+          spawnBurst(p.x, BARRIER.top, '#06B6D4', 6);
+          statusBannerMsg.textContent = 'Bounced UP off the center barrier! Heading over the top edge...';
+        }
+        // 2. Axolotl in BOTTOM HALF hits BOTTOM edge of barrier -> bounces downward toward bottom edge
+        else if (prevY - p.radius >= BARRIER.bottom - 4 && p.y - p.radius <= BARRIER.bottom) {
+          p.y = BARRIER.bottom + p.radius;
+          p.vy = Math.max(Math.abs(p.vy), p.bounceSpeed);
+          state.barrierPulseTimer = 0.45;
+          state.barrierPulseX = p.x;
+          state.barrierPulseSide = 'bottom';
+          spawnBurst(p.x, BARRIER.bottom, '#FFF59D', 10);
+          spawnBurst(p.x, BARRIER.bottom, '#06B6D4', 6);
+          statusBannerMsg.textContent = 'Bounced DOWN off the center barrier! Heading under the bottom edge...';
+        }
+
+        // Update facing angle smoothly from velocity
+        if (Math.hypot(p.vx, p.vy) > 5) {
+          p.facingAngle = Math.atan2(p.vy, p.vx);
+        }
+
+        // GLOBE WRAP-AROUND:
+        // Disappearing into top edge emerges in bottom half; disappearing into bottom edge emerges in top half
+        if (p.y < -p.radius * 0.45) {
+          p.y = LOGICAL_H + p.radius * 0.35;
+          // Ensure axolotl continues cleanly upward into the bottom half
+          if (p.vy > -140) p.vy = -210;
+          state.wrapCount += 1;
+          state.wrapFlashTimer = 0.6;
+          statusBannerMsg.textContent = 'Globe Wrap! Exited TOP edge → emerged in BOTTOM half!';
+          spawnBurst(p.x, LOGICAL_H - 12, '#FFFFFF', 12);
+          spawnBurst(p.x, LOGICAL_H - 12, '#22D3EE', 8);
+          updateHud();
+        } else if (p.y > LOGICAL_H + p.radius * 0.45) {
+          p.y = -p.radius * 0.35;
+          // Ensure axolotl continues cleanly downward into the top half
+          if (p.vy < 140) p.vy = 210;
+          state.wrapCount += 1;
+          state.wrapFlashTimer = 0.6;
+          statusBannerMsg.textContent = 'Globe Wrap! Exited BOTTOM edge → emerged in TOP half!';
+          spawnBurst(p.x, 12, '#FFFFFF', 12);
+          spawnBurst(p.x, 12, '#22D3EE', 8);
+          updateHud();
+        }
+
+        // Move horizontal streaking fireballs across their respective halves
+        for (const fb of state.fireballs) {
+          fb.x += fb.vx * dt;
+          if (fb.x - 45 > LOGICAL_W) {
+            fb.x = -45;
+            if (fb.half === 'top') {
+              fb.y = 75 + Math.random() * (BARRIER.top - 115);
+            } else {
+              fb.y = BARRIER.bottom + 40 + Math.random() * (LOGICAL_H - BARRIER.bottom - 85);
+            }
+          }
+
+          // Check fireball collision -> GAME OVER
+          const dist = Math.hypot(p.x - fb.x, p.y - fb.y);
+          if (dist < p.radius + fb.radius - 5) {
+            triggerGameOver();
+            return;
+          }
+        }
+
+        // Check water droplet collection -> +1 score
+        for (let i = 0; i < state.waterDrops.length; i++) {
+          const drop = state.waterDrops[i];
+          const dist = Math.hypot(p.x - drop.x, p.y - drop.y);
+          if (dist < p.radius + drop.radius - 2) {
+            state.score += 1;
+            spawnBurst(drop.x, drop.y, '#0284C7', 12);
+            spawnBurst(drop.x, drop.y, '#BAE6FD', 8);
+            // Respawn in alternating or random half so player keeps bouncing & wrapping across the globe
+            const nextHalf = drop.half === 'top' ? 'bottom' : 'top';
+            state.waterDrops[i] = spawnWaterDrop(state.waterDrops, nextHalf);
+            updateHud();
+          }
+        }
+      }
+
+      // Draw glossy golden-yellow honeycomb cell matching the uploaded screenshot
+      function drawGlossyHexCell(cx, cy, r) {
+        const vertices = [];
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 6;
+          vertices.push({
+            x: cx + r * Math.cos(angle),
+            y: cy + r * Math.sin(angle),
+          });
+        }
+
+        // Outer cell fill with warm golden-amber radial gradient
+        ctx.beginPath();
+        vertices.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+        ctx.closePath();
+
+        const cellGrad = ctx.createRadialGradient(
+          cx - r * 0.18,
+          cy - r * 0.18,
+          r * 0.08,
+          cx,
+          cy,
+          r
+        );
+        cellGrad.addColorStop(0, '#FFF176');
+        cellGrad.addColorStop(0.55, '#FFCA28');
+        cellGrad.addColorStop(0.88, '#FFA000');
+        cellGrad.addColorStop(1, '#F57C00');
+        ctx.fillStyle = cellGrad;
+        ctx.fill();
+
+        // Crisp orange-gold honeycomb wall border
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#E67E00';
+        ctx.stroke();
+
+        // Inner bevel highlight ring for 3D wax depth
+        const innerR = r * 0.84;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 6;
+          const ix = cx + innerR * Math.cos(angle);
+          const iy = cy + innerR * Math.sin(angle);
+          if (i === 0) ctx.moveTo(ix, iy);
+          else ctx.lineTo(ix, iy);
+        }
+        ctx.closePath();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(255, 249, 196, 0.55)';
+        ctx.stroke();
+      }
+
+      function drawHoneycombBackground() {
+        // Base golden backdrop
+        ctx.fillStyle = '#FFA000';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const hexR = 46;
+        const hexW = Math.sqrt(3) * hexR;
+        const rowH = hexR * 1.5;
+        const cols = Math.ceil(LOGICAL_W / hexW) + 2;
+        const rows = Math.ceil(LOGICAL_H / rowH) + 2;
+
+        for (let row = -1; row < rows; row++) {
+          for (let col = -1; col < cols; col++) {
+            const offsetX = row % 2 === 0 ? 0 : hexW * 0.5;
+            const cx = col * hexW + offsetX;
+            const cy = row * rowH;
+            drawGlossyHexCell(cx, cy, hexR - 1);
+          }
+        }
+
+        // Subtle shimmer flash along top & bottom edges when globe-wrapping occurs
+        if (state.wrapFlashTimer > 0) {
+          const alpha = (state.wrapFlashTimer / 0.6) * 0.55;
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, LOGICAL_W, 10);
+          ctx.fillRect(0, LOGICAL_H - 10, LOGICAL_W, 10);
+        }
+      }
+
+      // Draw the horizontal segmented golden-tan bamboo/pipe barrier across the middle of the stage
+      function drawCentralBarrier() {
+        const y = BARRIER.y;
+        const h = BARRIER.height;
+
+        ctx.save();
+
+        // Subtle drop shadow underneath barrier for depth on honeycomb
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.25)';
+        ctx.fillRect(0, y + h, LOGICAL_W, 4);
+
+        // Golden-ochre vertical gradient across the beam
+        const barGrad = ctx.createLinearGradient(0, y, 0, y + h);
+        barGrad.addColorStop(0, '#E3BE5B');
+        barGrad.addColorStop(0.28, '#D5AE48');
+        barGrad.addColorStop(0.72, '#C29A38');
+        barGrad.addColorStop(1, '#AE8629');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, y, LOGICAL_W, h);
+
+        // Top highlight strip inside the beam
+        ctx.fillStyle = 'rgba(255, 248, 220, 0.42)';
+        ctx.fillRect(0, y + 2.5, LOGICAL_W, 3);
+
+        // Vertical dark segment joints matching the bamboo/pipe segments in the screenshot
+        const segmentWidth = 94;
+        for (let sx = 54; sx < LOGICAL_W; sx += segmentWidth) {
+          // Subtle horizontal wood/pipe grain lines inside each segment
+          ctx.strokeStyle = 'rgba(133, 94, 20, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx - segmentWidth + 14, y + h * 0.62);
+          ctx.lineTo(sx - 18, y + h * 0.62);
+          ctx.stroke();
+
+          // Dark vertical joint divider
+          ctx.strokeStyle = '#1C1917';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, y + 1);
+          ctx.lineTo(sx, y + h - 1);
+          ctx.stroke();
+
+          // Light bevel next to joint
+          ctx.strokeStyle = 'rgba(255, 243, 196, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx + 2, y + 2);
+          ctx.lineTo(sx + 2, y + h - 2);
+          ctx.stroke();
+        }
+
+        // Crisp black top and bottom borders spanning edge to edge
+        ctx.fillStyle = '#0A0A0A';
+        ctx.fillRect(0, y, LOGICAL_W, 2.8);
+        ctx.fillRect(0, y + h - 2.8, LOGICAL_W, 2.8);
+
+        // Bounce impact glow ripple when axolotl reflects off the barrier
+        if (state.barrierPulseTimer > 0) {
+          const ratio = state.barrierPulseTimer / 0.45;
+          const pulseY = state.barrierPulseSide === 'top' ? y : y + h;
+          ctx.beginPath();
+          ctx.ellipse(state.barrierPulseX, pulseY, 34 * (1.2 - ratio * 0.4), 7 * ratio, 0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(ratio * 0.75).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Draw glossy blue water droplet collectible
+      function drawWaterDrop(drop) {
+        const bobOffset = Math.sin(state.pulseTime * 4 + drop.bobPhase) * 3;
+        const r = drop.radius;
+
+        ctx.save();
+        ctx.translate(drop.x, drop.y + bobOffset);
+
+        // Soft glowing aura behind droplet
+        ctx.beginPath();
+        ctx.arc(0, 2, r + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+        ctx.fill();
+
+        // Teardrop shape
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.25);
+        ctx.bezierCurveTo(r * 0.9, -r * 0.25, r * 1.05, r * 0.65, 0, r * 1.05);
+        ctx.bezierCurveTo(-r * 1.05, r * 0.65, -r * 0.9, -r * 0.25, 0, -r * 1.25);
+        ctx.closePath();
+
+        const dropGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.2, 2, 0, 2, r * 1.2);
+        dropGrad.addColorStop(0, '#E0F2FE');
+        dropGrad.addColorStop(0.45, '#38BDF8');
+        dropGrad.addColorStop(1, '#0369A1');
+        ctx.fillStyle = dropGrad;
+        ctx.fill();
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0C4A6E';
+        ctx.stroke();
+
+        // Specular shine highlight
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.32, 0, r * 0.18, r * 0.38, -0.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw horizontal streaking orange-red cartoon fireball matching the screenshot
+      function drawStreakingFireball(fb) {
+        const flicker = Math.sin(state.pulseTime * 18 + fb.phase) * 2.2;
+
+        ctx.save();
+        ctx.translate(fb.x, fb.y);
+
+        // Trailing ember streaks to the left (matching screenshot's dashed speed sparks)
+        ctx.strokeStyle = '#E65100';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(-42, -5);
+        ctx.lineTo(-33, -5);
+        ctx.moveTo(-27, -4);
+        ctx.lineTo(-20, -4);
+        ctx.moveTo(-36, 4);
+        ctx.lineTo(-25, 4);
+        ctx.stroke();
+
+        // Outer vibrant orange-red flame silhouette facing right
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.bezierCurveTo(-12, -14 - flicker, 8, -17, 22, -7 + flicker * 0.5);
+        ctx.lineTo(14, -2);
+        ctx.lineTo(25, 2 - flicker * 0.5);
+        ctx.lineTo(13, 6);
+        ctx.lineTo(20, 12 + flicker * 0.4);
+        ctx.bezierCurveTo(6, 17, -12, 13 + flicker, -22, 0);
+        ctx.closePath();
+
+        const fireGrad = ctx.createLinearGradient(-22, 0, 24, 0);
+        fireGrad.addColorStop(0, '#FF6D00');
+        fireGrad.addColorStop(0.55, '#F4511E');
+        fireGrad.addColorStop(1, '#D50000');
+        ctx.fillStyle = fireGrad;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#BF360C';
+        ctx.stroke();
+
+        // Bright yellow inner flame core
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.bezierCurveTo(-5, -8, 6, -9, 14, -2);
+        ctx.lineTo(8, 1);
+        ctx.lineTo(13, 5);
+        ctx.bezierCurveTo(4, 9, -5, 8, -12, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#FFF176';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw Half-Cyborg Purple Axolotl hero
+      function drawCyborgAxolotl() {
+        const p = state.player;
+        const r = p.radius;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.facingAngle);
+
+        // Red/orange cybernetic tail thruster sparks matching screenshot
+        const sparkFlicker = Math.sin(state.pulseTime * 24) * 3;
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -5);
+        ctx.lineTo(-r * 1.65 - sparkFlicker, -11);
+        ctx.lineTo(-r * 1.35, 0);
+        ctx.lineTo(-r * 1.7 + sparkFlicker, 11);
+        ctx.lineTo(-r * 0.85, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Curved purple-pink axolotl tail
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.72, -3);
+        ctx.quadraticCurveTo(-r * 1.65, -r * 0.85, -r * 1.85, -r * 0.25);
+        ctx.quadraticCurveTo(-r * 1.45, 0, -r * 1.72, r * 0.35);
+        ctx.quadraticCurveTo(-r * 1.25, r * 0.55, -r * 0.72, r * 0.28);
+        ctx.closePath();
+        ctx.fillStyle = '#9333EA';
+        ctx.fill();
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Pink organic gills on one side, cyan cybernetic fins on the other
+        ctx.strokeStyle = '#EC4899';
+        ctx.lineWidth = 3.4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(r * 0.15 - i * 4, r * 0.72);
+          ctx.lineTo(r * 0.25 - i * 6, r * 1.28);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#06B6D4';
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(r * 0.15 - i * 4, -r * 0.72);
+          ctx.lineTo(r * 0.25 - i * 6, -r * 1.28);
+          ctx.stroke();
+        }
+
+        // Main body split: Organic Purple lower/left half & Cyborg Metallic-Cyan upper/right half
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI);
+        ctx.closePath();
+        ctx.fillStyle = '#A855F7';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#1E1B4B';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = '#94A3B8';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0F172A';
+        ctx.stroke();
+
+        // Center cybernetic seam
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.strokeStyle = '#0E7490';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Organic axolotl eye on purple half
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(r * 0.36, r * 0.36, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(r * 0.41, r * 0.31, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glowing cyan-red cybernetic optical scanner on cyborg half
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(r * 0.36, -r * 0.36, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22D3EE';
+        ctx.beginPath();
+        ctx.arc(r * 0.36, -r * 0.36, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.arc(r * 0.36, -r * 0.36, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const pt of state.particles) {
+          const alpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        resizeCanvas();
+        const scaleX = canvas.width / LOGICAL_W;
+        const scaleY = canvas.height / LOGICAL_H;
+
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+
+        drawHoneycombBackground();
+        drawCentralBarrier();
+        state.waterDrops.forEach(drawWaterDrop);
+        state.fireballs.forEach(drawStreakingFireball);
+        drawCyborgAxolotl();
+        drawParticles();
+
+        ctx.restore();
+      }
+
+      function loop(timestamp) {
+        if (!state.lastTime) state.lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+        state.lastTime = timestamp;
+
+        update(dt);
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        resetGame();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
